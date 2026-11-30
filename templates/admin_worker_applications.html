@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worker Applications | LocalHire</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            margin: 0;
+            padding: 25px;
+            color: #263579;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .application-card {
+            background: white;
+            padding: 22px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.07);
+        }
+
+        .application-card p {
+            color: #475569;
+            line-height: 1.8;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        button {
+            border: none;
+            padding: 11px 22px;
+            border-radius: 7px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .approve {
+            background: #16834a;
+        }
+
+        .reject {
+            background: #c0392b;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #263579;
+        }
+
+        .empty {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Worker Applications</h1>
+    <p style="text-align:center;">
+        Review and manage new LocalHire worker applications.
+    </p>
+
+    {% if applications %}
+
+        {% for application in applications %}
+
+            <div class="application-card">
+
+                <h2>{{ application["full_name"] }}</h2>
+
+                <p>
+                    <strong>Email:</strong> {{ application["email"] }}<br>
+                    <strong>Phone:</strong> {{ application["phone"] }}<br>
+                    <strong>Service:</strong> {{ application["category"] }}<br>
+                    <strong>Experience:</strong> {{ application["experience"] }}<br>
+                    <strong>Applied:</strong> {{ application["applied_at"] }}<br>
+                    <strong>Status:</strong> {{ application["application_status"] }}
+                </p>
+
+                <div class="actions">
+
+                    
+<form method="POST"
+      action="/approve-worker/{{ application['application_id'] }}">
+
+    <label>Set Worker Temporary Password</label>
+
+    <input
+        type="password"
+        name="password"
+        placeholder="Enter temporary password"
+        minlength="8"
+        required
+        style="padding:10px; margin:8px 0; border:1px solid #ccc; border-radius:6px;"
+    >
+
+    <button class="approve" type="submit">
+        Approve & Create Account
+    </button>
+
+</form>
+
+
+                    <form method="POST"
+                          action="/reject-worker/{{ application['application_id'] }}"
+                          onsubmit="return confirm('Reject this application?');">
+                        <button class="reject" type="submit">
+                            Reject
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <h2>No Pending Applications</h2>
+            <p>New worker applications will appear here.</p>
+        </div>
+
+    {% endif %}
+
+    <a class="back" href="/admin-dashboard">
+        ← Back to Admin Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

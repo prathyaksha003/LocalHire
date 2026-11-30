@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalHire Admin Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: #263579;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .dashboard-card {
+            background: #eef1ff;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+
+        .booking-card {
+            background: #f8f9ff;
+            border: 1px solid #d8def5;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .booking-card h3 {
+            color: #263579;
+        }
+
+        .booking-card p {
+            margin: 9px 0;
+        }
+
+        select {
+            padding: 11px;
+            width: 100%;
+            max-width: 350px;
+            border: 1px solid #aaa;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+
+        button {
+            background: #263579;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #17245c;
+        }
+
+        a {
+            color: #263579;
+            font-weight: bold;
+        }
+
+        .logout-button {
+            display: inline-block;
+            background: #263579;
+            color: white;
+            padding: 12px 25px;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .logout-button:hover {
+            background: #17245c;
+        }
+
+        .status {
+            font-weight: bold;
+            color: #263579;
+        }
+
+        .empty-message {
+            color: #666;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>LocalHire Admin Dashboard</h1>
+    <p>Welcome, Administrator!</p>
+</header>
+
+<div class="container">
+
+    <!-- COMPLETED SERVICE NOTIFICATIONS -->
+    <div class="dashboard-card">
+        <h3>Completed Service Notifications</h3>
+
+        {% if completed_bookings %}
+            <p>
+                <strong>{{ completed_bookings|length }}</strong>
+                service(s) completed successfully.
+            </p>
+
+            {% for booking in completed_bookings %}
+                <div class="booking-card">
+                    <h3>Booking #{{ booking.booking_id }}</h3>
+                    <p>Customer: {{ booking.customer_name }}</p>
+                    <p>Service: {{ booking.service }}</p>
+                    <p>Date: {{ booking.booking_date }}</p>
+                    <p>Status: {{ booking.booking_status }}</p>
+                </div>
+            {% endfor %}
+
+        {% else %}
+            <p>No completed services yet.</p>
+        {% endif %}
+    </div>
+
+
+    <h2>Admin Control Panel</h2>
+
+    <!-- MANAGE BOOKINGS -->
+    <div class="dashboard-card">
+
+        <h3>Manage Customer Bookings</h3>
+
+        <p>View verified bookings and assign workers to customers.</p>
+
+        {% if bookings %}
+
+            {% for booking in bookings %}
+   
+
+                <div class="booking-card">
+
+                    <h3>Booking #{{ booking.booking_id }}</h3>
+
+                    <p>
+                        <strong>Customer:</strong>
+                        {{ booking.customer_name }}
+                    </p>
+
+                    <p>
+                        <strong>Phone:</strong>
+                        {{ booking.phone }}
+                    </p>
+
+                    <p>
+                        <strong>Email:</strong>
+                        {{ booking.email or "Not provided" }}
+                    </p>
+
+                    <p>
+                        <strong>Service:</strong>
+                        {{ booking.service }}
+                    </p>
+
+                    <p>
+                        <strong>Date:</strong>
+                        {{ booking.booking_date }}
+                    </p>
+
+                    <p>
+                        <strong>Time:</strong>
+                        {{ booking.start_time }} - {{ booking.end_time }}
+                    </p>
+
+                    <p>
+                        <strong>Address:</strong>
+                        {{ booking.address or "Not provided" }}
+                    </p>
+
+                    <p>
+                        <strong>Booking Status:</strong>
+                        <span class="status">
+                            {{ booking.booking_status }}
+                        </span>
+                    </p>
+
+                    
+
+{% set matching_workers = worker_options.get(booking.booking_id, []) %}
+
+{% if booking.assigned_worker_id and booking.assigned_worker_name %}
+
+    <p>
+        <strong>Assigned Worker:</strong>
+        {{ booking.assigned_worker_name }}
+    </p>
+
+    <p style="color: green; font-weight: bold;">
+        ✓ Worker Assigned Successfully!
+    </p>
+
+{% elif booking.assigned_worker_id %}
+
+    <p>
+        <strong>Assigned Worker:</strong>
+        Worker account not found.
+    </p>
+
+{% else %}
+
+    <p>
+        <strong>Assigned Worker:</strong>
+        Not assigned
+    </p>
+
+    {% if matching_workers %}
+
+        <form method="POST"
+              action="/assign-worker/{{ booking.booking_id }}">
+
+            <label>Select Eligible Worker:</label>
+
+            <select name="worker_id" required>
+                <option value="">Choose a worker</option>
+
+                {% for worker in matching_workers %}
+                    <option
+                        value="{{ worker.user_id }}"
+                        {% if worker.availability != 'Available' %}disabled{% endif %}
+                    >
+                        {{ worker.full_name }} |
+                        {{ worker.category_name }} |
+                        {{ worker.availability }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+            <button type="submit">Assign Worker</button>
+
+        </form>
+
+    {% else %}
+
+        <p>No matching workers registered for this service.</p>
+
+    {% endif %}
+
+{% endif %}
+
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="empty-message">
+                No verified customer bookings available.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+   
+<!-- MANAGE CUSTOMERS -->
+<div class="dashboard-card">
+    <h3>Manage Customers</h3>
+    <p>View and manage registered customers.</p>
+
+    <a href="{{ url_for('manage_customers') }}"
+       style="display:inline-block;
+              background:#263579;
+              color:white;
+              padding:12px 22px;
+              text-decoration:none;
+              border-radius:6px;">
+        View Customers
+    </a>
+</div>
+
+ <!-- MANAGE WORKERS -->
+    <div class="dashboard-card">
+        <h3>Manage Workers</h3>
+        <p>Create and manage service worker accounts.</p>
+        <a href="/add-worker">Create Worker Account</a>
+    </div>
+
+    <!-- CUSTOMER PAYMENTS -->
+    <div class="dashboard-card">
+        <h3>Customer Payments</h3>
+        <p>View customer payment records and payment status.</p>
+        <a href="/admin-payments">View Payments</a>
+    </div>
+
+    <!-- WORKER APPLICATIONS -->
+    <div class="dashboard-card">
+        <h3>Worker Applications</h3>
+        <p>Review new worker applications and approve or reject applicants.</p>
+        <a href="/admin-worker-applications">
+            View Worker Applications
+        </a>
+    </div>
+
+    <a href="/logout" class="logout-button">Logout</a>
+
+</div>
+
+</body>
+</html>

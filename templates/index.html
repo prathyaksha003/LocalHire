@@ -1,0 +1,631 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalHire - Local Services</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="header" id="home">
+    <a href="#home" class="logo">Local<span>Hire</span></a>
+
+    <nav class="navbar">
+        <a href="#home">Home</a>
+        <a href="#services">Services</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#about">About Us</a>
+        <a href="#contact">Contact</a>
+        <a href="#my-bookings">My Bookings</a>
+    </nav>
+
+    <div class="header-actions">
+    <a href="/logout" class="login-button">Logout</a>
+    <a href="#booking-form" class="header-btn" onclick="showBookingForm()">Book a Service</a>
+</div>
+</header>
+
+<main>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <span class="hero-label">WELCOME TO LOCALHIRE</span>
+            <h1>Find Trusted Local Workers <span>Near You</span></h1>
+
+            <p>
+                Book reliable services for your home and everyday needs.
+                Choose a service, compare prices and find the right worker.
+            </p>
+
+            <div class="hero-search">
+                <input type="text" id="hero-search-input"
+                       placeholder="Search for a service...">
+                <button type="button" onclick="searchServices()">Search</button>
+            </div>
+
+            <div class="hero-features">
+                <span>✓ Trusted Services</span>
+                <span>✓ Easy Booking</span>
+                <span>✓ Affordable Prices</span>
+            </div>
+        </div>
+
+        <div class="hero-image">
+            <div class="hero-slides" id="hero-slides">
+                <img class="hero-slide"
+                     src="{{ url_for('static', filename='images/indian cook.jfif') }}"
+                     alt="Cooking and Food">
+
+                <img class="hero-slide"
+                     src="{{ url_for('static', filename='images/cleaning_household.png') }}"
+                     alt="Cleaning">
+
+                <img class="hero-slide"
+                     src="{{ url_for('static', filename='images/moving_shifting.png') }}"
+                     alt="Moving and Shifting">
+
+                <img class="hero-slide"
+                     src="{{ url_for('static', filename='images/pet care.png') }}"
+                     alt="Pet Care">
+            </div>
+
+            <button class="hero-arrow hero-prev" onclick="changeHeroImage(-1)">&#10094;</button>
+            <button class="hero-arrow hero-next" onclick="changeHeroImage(1)">&#10095;</button>
+            <div class="hero-dots" id="hero-dots"></div>
+        </div>
+    </section>
+
+    <!-- TRUST -->
+    <section class="trust-section">
+        <div class="trust-item"><h2>18+</h2><p>Service Categories</p></div>
+        <div class="trust-item"><h2>30+</h2><p>Sample Reviews</p></div>
+        <div class="trust-item"><h2>Easy</h2><p>Online Booking</p></div>
+        <div class="trust-item"><h2>24/7</h2><p>Booking Access</p></div>
+    </section>
+    <!-- MY BOOKING STATUS -->
+<section class="my-bookings" id="my-bookings">
+    <h2>My Booking Status</h2>
+    <p>Track your service booking and worker updates.</p>
+
+    <div id="customer-booking-list">
+        <p>Loading your bookings...</p>
+    </div>
+</section>
+
+    <!-- ALL 18 SERVICES -->
+    <section class="services-section" id="services">
+        <div class="section-heading">
+            <span>EXPLORE OUR SERVICES</span>
+            <h2>Our Local Services</h2>
+            <p>Choose from our 18 service categories.</p>
+        </div>
+
+        <div class="service-search">
+            <input type="text" id="service-search"
+                   placeholder="Search services..."
+                   oninput="filterCategories()">
+        </div>
+
+        
+<div class="services-grid" id="main-services-grid">
+
+    <article class="service-card" data-name="cooking food" onclick="showSubcategories('cooking')">
+        <img src="{{ url_for('static', filename='images/indian cook.jfif') }}" alt="Cooking">
+        <div class="service-card-content">
+            <h3>Cooking & Food</h3>
+            <p>Home cooking and meal preparation services.</p>
+            <button class="book-button">Explore Services</button>
+        </div>
+    </article>
+
+    <article class="service-card" data-name="cleaning household" onclick="showSubcategories('cleaning')">
+        <img src="{{ url_for('static', filename='images/cleaning_household.png') }}" alt="Cleaning">
+        <div class="service-card-content">
+            <h3>Cleaning & Household</h3>
+            <p>Home, kitchen and bathroom cleaning.</p>
+            <button class="book-button">Explore Services</button>
+        </div>
+    </article>
+
+    <article class="service-card" data-name="washing laundry" onclick="showSubcategories('laundry')">
+        <img src="{{ url_for('static', filename='images/washing.png') }}" alt="Laundry">
+        <div class="service-card-content">
+            <h3>Washing & Laundry</h3>
+            <p>Washing, ironing and folding assistance.</p>
+            <button class="book-button">Explore Services</button>
+        </div>
+    </article>
+
+    <article class="service-card" data-name="moving shifting" onclick="showSubcategories('moving')">
+        <img src="{{ url_for('static', filename='images/moving_shifting.png') }}" alt="Moving">
+        <div class="service-card-content">
+            <h3>Moving & Shifting</h3>
+            <p>Packing, loading and room shifting help.</p>
+            <button class="book-button">Explore Services</button>
+        </div>
+    </article>
+
+    <article class="service-card" data-name="electrical services" onclick="showSubcategories('electrical')">
+        <img src="{{ url_for('static', filename='images/electrical_service.png') }}" alt="Electrical">
+        <div class="service-card-content">
+            <h3>Electrical Services</h3>
+            <p>Electrical inspection and installation.</p>
+            <button class="book-button">Explore Services</button>
+        </div>
+    </article>
+
+    <article class="service-card" data-name="plumbing services" onclick="showSubcategories('plumbing')">
+        <img src="{{ url_for('static', filename='plumbing_services.jpg') }}" alt="Plumbing">
+        <div class="service-card-content">
+            <h3>Plumbing Services</h3>
+            <p>Tap, pipe and bathroom fitting services.</p>
+            <button class="book-button">Explore Services</button>
+        </div>
+    </article>
+
+    <article class="service-card" data-name="appliance repair" onclick="showSubcategories('appliance')">
+        <img src="{{ url_for('static', filename='images/appliance_repair.png') }}" alt="Appliance Repair">
+        <div class="service-card-content">
+            <h3>Appliance Repair</h3>
+            <p>Repair assistance for home appliances.</p>
+            <button class="book-button">Explore Services</button>
+        </div>
+    </article>
+
+    <article class="service-card" data-name="gardening outdoor" onclick="showSubcategories('gardening')">
+        <img src="{{ url_for('static', filename='images/gardening.png') }}" alt="Gardening">
+        <div class="service-card-content">
+            <h3>Gardening & Outdoor Services</h3>
+            <p>Garden maintenance and plant care.</p>
+            <button class="book-button">Explore Services</button>
+        </div>
+    </article>
+
+    <article class="service-card" data-name="errands assistance" onclick="showSubcategories('errands')">
+        <img src="{{ url_for('static', filename='images/errands&assistance.png') }}" alt="Errands">
+        <div class="service-card-content">
+            <h3>Errands & Assistance</h3>
+            <p>Grocery and everyday assistance.</p>
+            <button class="book-button">Explore Services</button>
+        </div>
+    </article>
+
+    <article class="service-card" data-name="carpentry furniture" onclick="showSubcategories('carpentry')">
+        <img src="{{ url_for('static', filename='carpentry.jpg') }}" alt="Carpentry">
+        <div class="service-card-content">
+            <h3>Carpentry & Furniture</h3>
+            <p>Furniture assembly and repair services.</p>
+            <button class="book-button">Explore Services</button>
+        </div>
+    </article>
+
+    <article class="service-card" data-name="painting maintenance" onclick="showSubcategories('painting')">
+        <img src="{{ url_for('static', filename='painting.jpg') }}" alt="Painting">
+        <div class="service-card-content">
+            <h3>Painting & Home Maintenance</h3>
+            <p>Painting and basic home maintenance.</p>
+            <button class="book-button">Explore Services</button>
+        </div>
+    </article>
+
+    <article class="service-card" data-name="beauty personal care" onclick="showSubcategories('beauty')">
+        <img src="{{ url_for('static', filename='images/beauty&personal care.png') }}" alt="Beauty">
+        <div class="service-card-content">
+            <h3>Beauty & Personal Care</h3>
+            <p>At-home beauty and grooming services.</p>
+            <button class="book-button">Explore Services</button>
+        </div>
+    </article>
+
+    <article class="service-card" data-name="mehendi" onclick="showSubcategories('mehendi')">
+        <img src="{{ url_for('static', filename='images/mehendi.png') }}" alt="Mehendi">
+        <div class="service-card-content">
+            <h3>Mehendi Services</h3>
+            <p>Simple, festival and bridal mehendi.</p>
+            <button class="book-button">Explore Services</button>
+        </div>
+    </article>
+
+    <article class="service-card" data-name="pet care" onclick="showSubcategories('pet')">
+        <img src="{{ url_for('static', filename='images/pet care.png') }}" alt="Pet Care">
+        <div class="service-card-content">
+            <h3>Pet Care</h3>
+            <p>Pet sitting, walking and feeding visits.</p>
+            <button class="book-button">Explore Services</button>
+        </div>
+    </article>
+
+    <article class="service-card" data-name="vehicle cleaning" onclick="showSubcategories('vehicle')">
+        <img src="{{ url_for('static', filename='images/vechile cleaning.png') }}" alt="Vehicle Cleaning">
+        <div class="service-card-content">
+            <h3>Vehicle Cleaning</h3>
+            <p>Car, bike and interior cleaning.</p>
+            <button class="book-button">Explore Services</button>
+        </div>
+    </article>
+
+    <article class="service-card" data-name="child family care" onclick="showSubcategories('family')">
+        <img src="{{ url_for('static', filename='images/child and family care.jfif') }}" alt="Family Care">
+        <div class="service-card-content">
+            <h3>Child & Family Care</h3>
+            <p>Child, baby and elderly care assistance.</p>
+            <button class="book-button">Explore Services</button>
+        </div>
+    </article>
+
+    <article class="service-card" data-name="event assistance" onclick="showSubcategories('event')">
+        <img src="{{ url_for('static', filename='images/event assistance2.png') }}" alt="Event Assistance">
+        <div class="service-card-content">
+            <h3>Event Assistance</h3>
+            <p>Event setup and guest assistance.</p>
+            <button class="book-button">Explore Services</button>
+        </div>
+    </article>
+
+    <article class="service-card" data-name="pest control" onclick="showSubcategories('pest')">
+        <img src="{{ url_for('static', filename='images/pest control.jfif') }}" alt="Pest Control">
+        <div class="service-card-content">
+            <h3>Pest Control</h3>
+            <p>General pest inspection and control services.</p>
+            <button class="book-button">Explore Services</button>
+        </div>
+    </article>
+
+</div>
+
+<p id="no-service-results" class="no-results" hidden>No matching services found.</p>
+</section>
+
+    <!-- SUBCATEGORIES -->
+    <section class="subcategory-section" id="subcategory-section" hidden>
+        <div class="section-heading">
+            <span>AVAILABLE OPTIONS</span>
+            <h2 id="subcategory-heading">Choose a Service</h2>
+            <p id="subcategory-description">Choose the service you need.</p>
+        </div>
+
+        <button class="book-button back-button" onclick="backToCategories()">
+            ← Back to All Services
+        </button>
+
+        <div class="services-grid subcategory-grid" id="subcategory-grid"></div>
+    </section>
+
+    <!-- REVIEWS -->
+    <section class="reviews-section" id="reviews">
+        <div class="section-heading">
+            <span>CUSTOMER FEEDBACK</span>
+            <h2>What Our Customers Say</h2>
+            <p>Sample customer reviews for the LocalHire project.</p>
+        </div>
+
+        <div class="review-summary">
+            <h2>4.8<span>/5</span></h2>
+            <p>Sample average rating</p>
+        </div>
+
+        <div class="reviews-slider">
+            <button class="review-arrow" onclick="scrollReviews(-1)">&#10094;</button>
+            <div class="reviews-container" id="reviews-container"></div>
+            <button class="review-arrow" onclick="scrollReviews(1)">&#10095;</button>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how-section" id="how-it-works">
+        <div class="section-heading">
+            <span>SIMPLE BOOKING</span>
+            <h2>How LocalHire Works</h2>
+            <p>Book a local service in a few simple steps.</p>
+        </div>
+
+        <div class="steps-container">
+            <div class="step-card">
+                <div class="step-number">1</div>
+                <h3>Choose a Service</h3>
+                <p>Select the service category and the service you need.</p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-number">2</div>
+                <h3>Enter Booking Details</h3>
+                <p>Choose your date, time, pricing type and address.</p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-number">3</div>
+                <h3>Submit Request</h3>
+                <p>Submit your booking request with your contact details.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="about-section" id="about">
+        <div class="section-heading">
+            <span>ABOUT LOCALHIRE</span>
+            <h2>Why Choose LocalHire?</h2>
+        </div>
+        <p>
+            LocalHire is a local services booking platform that helps customers
+            explore different service categories, compare sample prices and
+            ratings, and submit booking requests conveniently from one place.
+        </p>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="about-section contact-section" id="contact">
+        <div class="section-heading">
+            <span>GET IN TOUCH</span>
+            <h2>Contact Us</h2>
+        </div>
+        <p>LocalHire — Your local services booking platform.</p>
+    </section>
+
+    <!-- BOOKING FORM -->
+    <section id="booking-form" class="booking-section" hidden>
+        <div class="section-heading">
+            <span>BOOK YOUR SERVICE</span>
+            <h2>Booking Details</h2>
+            <p>Enter your details to submit a booking request.</p>
+        </div>
+
+        <form id="service-booking-form">
+            <label for="booking-service">Selected Service</label>
+            <input type="text" id="booking-service" name="service" readonly required>
+            
+            <label for="booking-price">Starting Price</label>
+            <input type="text" id="booking-price" name="price" readonly>
+
+
+            <label for="customer-name">Your Name</label>
+            <input type="text" id="customer-name" name="customer_name" required>
+
+            <label for="customer-phone">Contact Number</label>
+            <input type="tel" id="customer-phone" name="phone"
+                   pattern="[0-9]{10}" maxlength="10" placeholder="10-digit phone number" required>
+
+            <label for="customer-email">Email Address</label>
+            <input type="email"
+             id="customer-email"
+             name="email"
+             placeholder="Enter your email address"
+             required>
+
+            <label for="booking-date">Booking Date</label>
+            <input type="date" id="booking-date" name="booking_date" required>
+
+            <label for="pricing-type">Pricing Type</label>
+            <select id="pricing-type" name="pricing_type" required>
+                <option value="">Choose pricing type</option>
+                <option value="hourly">Per Hour</option>
+                <option value="daily">Per Day</option>
+                <option value="job">Per Job / Session</option>
+            </select>
+
+            <label for="booking-start">Start Time</label>
+            <input type="time" id="booking-start" name="start_time" required>
+
+            <label for="booking-end">End Time</label>
+            <input type="time" id="booking-end" name="end_time" required>
+
+            <label for="booking-days">Booking Duration (Days)</label>
+            <input type="number" id="booking-days" name="days" min="1" value="1" required>
+
+            <label for="house-number">House / Flat Number</label>
+            <input type="text" id="house-number" name="house_number" required>
+
+            <label for="street-name">Street / Road Name</label>
+            <input type="text" id="street-name" name="street_name" required>
+
+            <label for="area-name">Area / Colony</label>
+            <input type="text" id="area-name" name="area" required>
+
+            <label for="city-name">Village / Town / City</label>
+            <input type="text" id="city-name" name="city" required>
+
+            <label for="district-name">District</label>
+            <input type="text" id="district-name" name="district" required>
+
+            <label for="state-name">State</label>
+            <input type="text" id="state-name" name="state" required>
+
+            <label for="pin-code">PIN Code</label>
+            <input type="text" id="pin-code" name="pin_code"
+                   pattern="[0-9]{6}" maxlength="6" required>
+
+            <button type="button" class="book-button location-button"
+                    onclick="shareCurrentLocation()">Share Current Location</button>
+
+            <p id="location-message" class="form-message"></p>
+
+            <input type="hidden" id="latitude" name="latitude">
+            <input type="hidden" id="longitude" name="longitude">
+
+            <button type="submit" class="book-button submit-booking">
+                Submit Booking Request
+            </button>
+        </form>
+
+        <p id="booking-message" class="form-message"></p>
+    </section>
+
+</main>
+
+<!-- LOGIN POPUP -->
+<div class="login-overlay" id="login-overlay" hidden>
+    <div class="login-box">
+        <button class="close-login" onclick="closeLogin()">×</button>
+        <h2>Welcome to LocalHire</h2>
+        <p>Login to continue</p>
+
+        <form onsubmit="demoLogin(event)">
+            <label for="login-phone">Mobile Number</label>
+            <input type="tel" id="login-phone" pattern="[0-9]{10}"
+                   maxlength="10" placeholder="Enter 10-digit mobile number" required>
+
+            <button type="submit" class="book-button">Continue</button>
+        </form>
+
+        <p id="login-message"></p>
+    </div>
+</div>
+
+<footer class="footer">
+    <a href="#home" class="footer-logo">Local<span>Hire</span></a>
+    <p>LocalHire — Your local services booking platform.</p>
+    <p class="copyright">&copy; 2026 LocalHire. All rights reserved.</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+
+<script>
+async function loadCustomerBookings() {
+    const container = document.getElementById("customer-booking-list");
+
+    try {
+        const response = await fetch("/customer-booking-status");
+
+        if (response.status === 401) {
+            container.textContent = "Please log in to view your bookings.";
+            return;
+        }
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            container.textContent = data.message || "Unable to load bookings.";
+            return;
+        }
+
+        if (!data.bookings || data.bookings.length === 0) {
+            container.textContent = "No verified bookings found.";
+            return;
+        }
+
+        container.innerHTML = "";
+
+data.bookings.forEach(booking => {
+    const card = document.createElement("div");
+    card.className = "booking-status-card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Booking #" + booking.booking_id;
+
+    const service = document.createElement("p");
+    service.textContent = "Service: " + booking.service;
+
+    const date = document.createElement("p");
+    date.textContent = "Date: " + booking.booking_date;
+
+    const status = document.createElement("p");
+    status.textContent = "Status: " + booking.booking_status;
+
+    const payment = document.createElement("p");
+    payment.textContent =
+        "Payment Status: " + (booking.payment_status || "Pending");
+
+    const amount = document.createElement("p");
+    amount.textContent =
+        "Payment Amount: ₹" +
+        Number(booking.payment_amount || 0).toFixed(2);
+
+    const updated = document.createElement("p");
+    updated.textContent = "Last updated: " +
+        (booking.status_updated_at || "Not available");
+
+    card.append(
+        heading, service, date, status,
+        payment, amount, updated
+    );
+
+    if (booking.payment_status === "Paid") {
+        const paidMessage = document.createElement("p");
+        paidMessage.textContent = "Payment completed successfully!";
+        paidMessage.style.color = "green";
+        card.appendChild(paidMessage);
+    }
+    else if (booking.booking_status === "Completed") {
+
+        const method = document.createElement("select");
+
+        ["UPI", "Card", "Net Banking"].forEach(value => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = value;
+            method.appendChild(option);
+        });
+
+        const payButton = document.createElement("button");
+        payButton.textContent = "Pay Now";
+        payButton.type = "button";
+
+        const message = document.createElement("p");
+
+        payButton.addEventListener("click", async () => {
+
+            if (!confirm(
+                "Confirm simulated payment of ₹" +
+                Number(booking.payment_amount).toFixed(2) +
+                " using " + method.value + "?"
+            )) {
+                return;
+            }
+
+            payButton.disabled = true;
+            message.textContent = "Processing demonstration payment...";
+
+            try {
+                const formData = new FormData();
+                formData.append("payment_method", method.value);
+
+                const response = await fetch(
+                    "/simulate-payment/" + booking.booking_id,
+                    {
+                        method: "POST",
+                        body: formData
+                    }
+                );
+
+                const result = await response.json();
+
+                message.textContent = result.message;
+
+                if (result.success) {
+                    message.style.color = "green";
+                    await loadCustomerBookings();
+                } else {
+                    message.style.color = "red";
+                    payButton.disabled = false;
+                }
+
+            } catch (error) {
+                message.textContent = "Payment request failed. Please try again.";
+                message.style.color = "red";
+                payButton.disabled = false;
+            }
+        });
+
+        card.append(method, payButton, message);
+    }
+
+    container.appendChild(card);
+});
+
+    } catch (error) {
+        container.textContent = "Unable to load booking status. Please try again.";
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    loadCustomerBookings();
+    setInterval(loadCustomerBookings, 10000);
+});
+</script>
+</body>
+</html>

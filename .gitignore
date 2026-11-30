@@ -1,0 +1,35 @@
+
+# Private database
+*.db
+*.sqlite
+*.sqlite3
+
+# Email passwords and credentials
+.env
+.env.*
+!.env.example
+
+# Python temporary files
+__pycache__/
+*.pyc
+*.log
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Editor files
+.vscode/
+.idea/
+
+# Windows files
+Thumbs.db
+# Backup and development files
+local hire backup/
+app_backup.py
+check_*.py
+test_*.py
+create_admin.py
+create_demo_workers.py
+reset_*.py

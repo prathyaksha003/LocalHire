@@ -1,0 +1,360 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalHire Worker Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>Welcome, {{ worker_name }}!</h1>
+
+    <div class="worker-profile">
+        <h2>Worker Profile</h2>
+        <p><strong>Worker ID:</strong> {{ worker_id }}</p>
+        <p><strong>Name:</strong> {{ worker_name }}</p>
+        <p><strong>Email:</strong> {{ worker_email }}</p>
+
+        <p><strong>Assigned Categories:</strong>
+            {% if worker_categories %}
+                {{ worker_categories | join(", ") }}
+            {% else %}
+                No categories assigned
+            {% endif %}
+        </p>
+    </div>
+
+    <p>Manage customer bookings</p>
+</header>
+
+<main class="worker-dashboard">
+    <h2>Customer Bookings</h2>
+    <div id="worker-bookings">Loading bookings...</div>
+</main>
+
+<script>
+
+async function updateBookingStatus(bookingId, status, button, message) {
+
+    button.disabled = true;
+
+    try {
+        const response = await fetch("/update-worker-status", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                booking_id: bookingId,
+                status: status
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            alert(result.message);
+            await loadWorkerBookings();
+        } else {
+            message.textContent = result.message || "Unable to update status.";
+            message.style.color = "red";
+            button.disabled = false;
+        }
+
+    } catch (error) {
+        message.textContent = "Something went wrong.";
+        message.style.color = "red";
+        button.disabled = false;
+        console.error(error);
+    }
+}
+
+
+async function updateBookingStatus(bookingId, newStatus, button, message) {
+
+    button.disabled = true;
+    message.textContent = "Updating booking status...";
+
+    try {
+        const response = await fetch("/update-booking-status", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                booking_id: bookingId,
+                status: newStatus
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            message.textContent = result.message;
+            message.style.color = "green";
+
+            await loadWorkerBookings();
+        } else {
+            message.textContent = result.message || "Unable to update status.";
+            message.style.color = "red";
+            button.disabled = false;
+        }
+
+    } catch (error) {
+        message.textContent = "Something went wrong.";
+        message.style.color = "red";
+        button.disabled = false;
+        console.error(error);
+    }
+}
+
+
+
+async function loadWorkerBookings() {
+
+    const container = document.getElementById("worker-bookings");
+
+    try {
+        const response = await fetch("/worker-bookings");
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            container.textContent = "Unable to load bookings.";
+            return;
+        }
+
+        if (data.bookings.length === 0) {
+            container.textContent = "No verified bookings found.";
+            return;
+        }
+
+        container.innerHTML = "";
+
+        data.bookings.forEach(booking => {
+
+            const card = document.createElement("div");
+            card.style.border = "1px solid #ccc";
+            card.style.padding = "15px";
+            card.style.margin = "12px 0";
+            card.style.borderRadius = "10px";
+
+            const heading = document.createElement("h3");
+            heading.textContent = "Booking #" + booking.booking_id;
+            card.appendChild(heading);
+
+            const details = [
+                ["Customer", booking.customer_name],
+                ["Phone", booking.phone],
+                ["Email", booking.email || "Not provided"],
+                ["Service", booking.service],
+                ["Date", booking.booking_date],
+                ["Time", booking.start_time + " - " + booking.end_time],
+                ["Pricing Type", booking.pricing_type || "Not provided"],
+                ["Duration (Days)", booking.days || "Not applicable"],
+                ["Service Address", booking.address || "Address not provided"],
+                ["Starting Price", "₹" + (booking.starting_price || 0)]
+            ];
+
+            details.forEach(([label, value]) => {
+                const p = document.createElement("p");
+                p.textContent = label + ": " + value;
+                card.appendChild(p);
+            });
+
+            const statusText = document.createElement("p");
+            statusText.textContent = "Status: " + booking.booking_status;
+            statusText.style.fontWeight = "bold";
+            card.appendChild(statusText);
+
+            const message = document.createElement("p");
+            card.appendChild(message);
+
+            // COMPLETED BOOKING
+            if (booking.booking_status === "Completed") {
+
+                message.textContent = "Service completed successfully!";
+                message.style.color = "green";
+
+            }
+
+            // WORKER ASSIGNED: ON THE WAY BUTTON
+            else if (
+    booking.booking_status === "Worker Assigned" ||
+    booking.booking_status === "Pending"
+) {
+
+                message.textContent = "You have been assigned to this booking.";
+
+                const onWayButton = document.createElement("button");
+                onWayButton.textContent = "On the Way";
+                card.appendChild(onWayButton);
+
+                onWayButton.onclick = function () {
+                    updateBookingStatus(
+                        booking.booking_id,
+                        "On the Way",
+                        onWayButton,
+                        message
+                    );
+                };
+
+            }
+
+            // ON THE WAY: START WORK BUTTON
+            else if (booking.booking_status === "On the Way") {
+
+                message.textContent = "You are on the way to the customer.";
+
+                const startButton = document.createElement("button");
+                startButton.textContent = "Start Work";
+                card.appendChild(startButton);
+
+                startButton.onclick = function () {
+                    updateBookingStatus(
+                        booking.booking_id,
+                        "In Progress",
+                        startButton,
+                        message
+                    );
+                };
+
+            }
+
+            // IN PROGRESS: COMPLETION OTP
+            else if (booking.booking_status === "In Progress") {
+
+                message.textContent = "Service is currently in progress.";
+
+                const otpButton = document.createElement("button");
+                otpButton.textContent = "Generate Completion OTP";
+                card.appendChild(otpButton);
+
+                otpButton.onclick = async function () {
+
+                    otpButton.disabled = true;
+
+                    try {
+                        const response = await fetch("/generate-completion-otp", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                booking_id: booking.booking_id
+                            })
+                        });
+
+                        const result = await response.json();
+
+                        if (result.success) {
+                            alert("Completion OTP generated. Ask the customer to check their email.");
+                        } else {
+                            alert(result.message || "Unable to generate OTP.");
+                        }
+
+                    } catch (error) {
+                        alert("Something went wrong.");
+                        console.error(error);
+
+                    } finally {
+                        otpButton.disabled = false;
+                    }
+                };
+
+                const otpLabel = document.createElement("p");
+                otpLabel.textContent =
+                    "Enter the six-digit OTP shared by the customer:";
+                card.appendChild(otpLabel);
+
+                const otpInput = document.createElement("input");
+                otpInput.type = "text";
+                otpInput.placeholder = "Enter 6-digit OTP";
+                otpInput.maxLength = 6;
+                otpInput.inputMode = "numeric";
+                card.appendChild(otpInput);
+
+                const verifyButton = document.createElement("button");
+                verifyButton.textContent = "Verify OTP";
+                card.appendChild(verifyButton);
+
+                verifyButton.onclick = async function () {
+
+                    const otp = otpInput.value.trim();
+
+                    if (!/^\d{6}$/.test(otp)) {
+                        message.textContent =
+                            "Please enter a valid six-digit OTP.";
+                        message.style.color = "red";
+                        return;
+                    }
+
+                    verifyButton.disabled = true;
+
+                    try {
+                        const response = await fetch("/verify-completion-otp", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                booking_id: booking.booking_id,
+                                otp: otp
+                            })
+                        });
+
+                        const result = await response.json();
+
+                        if (result.success) {
+
+                            statusText.textContent = "Status: Completed";
+
+                            message.textContent =
+                                "Service completed successfully! OTP verified.";
+
+                            message.style.color = "green";
+
+                            otpButton.remove();
+                            otpLabel.remove();
+                            otpInput.remove();
+                            verifyButton.remove();
+
+                        } else {
+                            message.textContent =
+                                result.message || "OTP verification failed.";
+                            message.style.color = "red";
+                            verifyButton.disabled = false;
+                        }
+
+                    } catch (error) {
+                        message.textContent = "Something went wrong.";
+                        message.style.color = "red";
+                        verifyButton.disabled = false;
+                        console.error(error);
+                    }
+                };
+
+            } else {
+
+                message.textContent =
+                    "Waiting for admin to assign this booking.";
+
+            }
+
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        container.textContent = "Unable to load bookings.";
+        console.error(error);
+    }
+}
+
+loadWorkerBookings();
+
+</script>
+
+</body>
+</html>

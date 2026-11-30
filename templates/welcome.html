@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalHire | Local Services Made Easy</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f8fafc;
+            color: #172033;
+        }
+
+        header {
+            height: 78px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8%;
+            box-shadow: 0 3px 18px rgba(0,0,0,0.06);
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 800;
+            color: #173f35;
+        }
+
+        .logo span {
+            color: #ed8b24;
+        }
+
+        .header-text {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .hero {
+            padding: 65px 8%;
+            background: linear-gradient(120deg, #123d32, #205d49);
+            color: white;
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            align-items: center;
+            gap: 45px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: rgba(255,255,255,0.13);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 9px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 {
+            font-size: clamp(34px, 4vw, 53px);
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            color: #ffbd68;
+        }
+
+        .hero p {
+            color: #d7e7df;
+            font-size: 15px;
+            line-height: 1.9;
+            max-width: 510px;
+        }
+
+        .hero-button {
+            display: inline-block;
+            margin-top: 28px;
+            background: #f39a36;
+            color: #172033;
+            text-decoration: none;
+            padding: 14px 25px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .hero-photos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 13px;
+            height: 330px;
+        }
+
+        .photo {
+            border-radius: 17px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+        }
+
+        .photo:first-child {
+            grid-row: span 2;
+        }
+
+        .photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s;
+        }
+
+        .photo:hover img {
+            transform: scale(1.06);
+        }
+
+        .photo-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 30px 12px 13px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.75));
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .section {
+            padding: 55px 8% 70px;
+        }
+
+        .section-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .section-heading small {
+            color: #df8425;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .section-heading h2 {
+            font-size: 31px;
+            margin: 9px 0;
+            color: #173f35;
+        }
+
+        .section-heading p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .roles {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 23px;
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .role-card {
+            background: white;
+            padding: 32px 25px;
+            border-radius: 16px;
+            border: 1px solid #e8edf0;
+            box-shadow: 0 8px 25px rgba(20,50,40,0.06);
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .role-card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 15px 35px rgba(20,50,40,0.12);
+            border-color: #d9a15f;
+        }
+
+        .role-icon {
+            width: 72px;
+            height: 72px;
+            margin: auto auto 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 20px;
+            font-size: 32px;
+        }
+
+        .customer-icon {
+            background: #e5f4eb;
+        }
+
+        .worker-icon {
+            background: #fff0dc;
+        }
+
+        .admin-icon {
+            background: #e9eaff;
+        }
+
+        .role-card h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: #173f35;
+        }
+
+        .role-card p {
+            font-size: 13px;
+            color: #718096;
+            line-height: 1.7;
+            min-height: 45px;
+            margin-bottom: 22px;
+        }
+
+        .role-card a {
+            display: block;
+            text-decoration: none;
+            background: #174b3b;
+            color: white;
+            padding: 13px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .role-card a:hover {
+            background: #ed922e;
+            color: #172033;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 35px;
+            margin-top: 40px;
+            color: #52645c;
+            font-size: 13px;
+        }
+
+        .features span {
+            font-weight: 600;
+        }
+
+        footer {
+            background: #102e27;
+            color: #cbd8d2;
+            text-align: center;
+            padding: 23px;
+            font-size: 12px;
+        }
+
+        @media(max-width: 800px) {
+            .hero {
+                grid-template-columns: 1fr;
+                padding: 45px 6%;
+            }
+
+            .hero-photos {
+                height: 280px;
+            }
+
+            .roles {
+                grid-template-columns: 1fr;
+                max-width: 420px;
+            }
+
+            header {
+                padding: 0 5%;
+            }
+
+            .header-text {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Local<span>Hire.</span></div>
+    <div class="header-text">Your trusted local services platform</div>
+</header>
+
+<section class="hero">
+    <div>
+        <div class="tag">✦ YOUR NEIGHBOURHOOD, YOUR SERVICES</div>
+
+        <h1>
+            Quality Local Services.<br>
+            <span>Right at Your Doorstep.</span>
+        </h1>
+
+        <p>
+            Find trusted professionals for your everyday needs.
+            From home cleaning and cooking to repairs and personal care,
+            LocalHire makes booking local services simple and convenient.
+        </p>
+
+        <a href="#login" class="hero-button">Get Started &nbsp; →</a>
+    </div>
+
+    <div class="hero-photos">
+        <div class="photo">
+            <img src="{{ url_for('static', filename='images/indian cook.jfif') }}" alt="Home cooking service">
+            <div class="photo-label">Home Cooking</div>
+        </div>
+
+        <div class="photo">
+            <img src="{{ url_for('static', filename='images/home cleaning.jfif') }}" alt="Home cleaning service">
+            <div class="photo-label">Home Cleaning</div>
+        </div>
+
+        <div class="photo">
+            <img src="{{ url_for('static', filename='images/furniture shifting.jpg') }}" alt="Moving service">
+            <div class="photo-label">Moving Assistance</div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="login">
+    <div class="section-heading">
+        <small>WELCOME TO LOCALHIRE</small>
+        <h2>How would you like to continue?</h2>
+        <p>Select your account type to access LocalHire.</p>
+    </div>
+
+    <div class="roles">
+
+        <div class="role-card">
+            <div class="role-icon customer-icon">🛍️</div>
+            <h3>Customer</h3>
+            <p>Explore services, choose professionals and book the services you need.</p>
+            <a href="/customer-login">Continue as Customer →</a>
+        </div>
+
+        <div class="role-card">
+            <div class="role-icon worker-icon">🧰</div>
+            <h3>Service Worker</h3>
+            <p>Access your work dashboard and manage your assigned bookings.</p>
+            <a href="/worker-login">Continue as Worker →</a>
+            <a href="/worker-application"
+   style="margin-top: 12px; background: #ed922e; color: #172033;">
+    Join as a Worker →
+</a>
+        </div>
+
+        <div class="role-card">
+            <div class="role-icon admin-icon">⚙️</div>
+            <h3>Administrator</h3>
+            <p>Manage the platform, monitor bookings and oversee services.</p>
+            <a href="/admin-login">Continue as Admin →</a>
+        </div>
+
+    </div>
+
+    <div class="features">
+        <span>✓ Easy Booking</span>
+        <span>✓ Multiple Services</span>
+        <span>✓ Ratings & Reviews</span>
+        <span>✓ Convenient Payments</span>
+    </div>
+</section>
+
+<footer>
+    LocalHire — Your local services booking platform.<br><br>
+    © 2026 LocalHire. All Rights Reserved.
+</footer>
+
+</body>
+</html>

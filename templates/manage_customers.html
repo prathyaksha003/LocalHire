@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Customers - LocalHire</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: #26345c;
+        }
+
+        .total {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #26345c;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f5f6fa;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 16px;
+            background: #26345c;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <a href="/admin-dashboard" class="back">Back to Admin Dashboard</a>
+
+    <h1>Manage Customers</h1>
+
+    <p class="total">
+        Total Registered Customers: {{ total_customers }}
+    </p>
+
+    <input
+        type="text"
+        id="customerSearch"
+        placeholder="Search by customer name, phone or email..."
+        onkeyup="searchCustomers()"
+    >
+
+    <table id="customersTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Customer Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Registered Date</th>
+                <th>Total Bookings</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for customer in customers %}
+            <tr>
+                <td>{{ customer.user_id }}</td>
+                <td>{{ customer.full_name }}</td>
+                <td>{{ customer.email }}</td>
+                <td>{{ customer.phone or 'Not provided' }}</td>
+                <td>{{ customer.created_at }}</td>
+                <td>{{ customer.total_bookings }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="empty">
+                    No registered customers found.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+<script>
+function searchCustomers() {
+    const input = document.getElementById("customerSearch");
+    const filter = input.value.toLowerCase();
+    const rows = document.querySelectorAll("#customersTable tbody tr");
+
+    rows.forEach(function(row) {
+        const text = row.innerText.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+    });
+}
+</script>
+
+</body>
+</html>

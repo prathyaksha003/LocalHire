@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalHire Admin Management</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #f2f4f9;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        header {
+            background: #263579;
+            color: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #263579;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .section {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            overflow-x: auto;
+        }
+
+        h2 {
+            color: #263579;
+            margin-top: 0;
+        }
+
+        .count {
+            font-size: 16px;
+            margin-bottom: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e1e4ec;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #263579;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f7f8fc;
+        }
+
+        select {
+            padding: 9px;
+            border: 1px solid #bbb;
+            border-radius: 5px;
+            min-width: 170px;
+        }
+
+        button {
+            background: #263579;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        button:hover {
+            background: #17245d;
+        }
+
+        .assigned {
+            color: #167443;
+            font-weight: bold;
+        }
+
+        .not-assigned {
+            color: #b66a00;
+            font-weight: bold;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .success {
+            background: #e1f5e8;
+            color: #176b36;
+        }
+
+        .error {
+            background: #ffe8e8;
+            color: #a32222;
+        }
+
+        .empty {
+            padding: 18px;
+            background: #f5f6fa;
+            border-radius: 6px;
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 350px;
+            padding: 11px;
+            margin: 0 0 18px;
+            border: 1px solid #bbb;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .section {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header>
+        <h1>LocalHire Admin Management</h1>
+        <p>Manage verified bookings, workers and registered customers.</p>
+    </header>
+
+    <a class="back-link" href="{{ url_for('admin_dashboard') }}">
+        ← Back to Admin Dashboard
+    </a>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- ASSIGN WORKERS -->
+    <section class="section">
+        <h2>Assign Workers</h2>
+        <p>Assign qualified and available workers to verified bookings.</p>
+
+        {% if bookings %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Customer</th>
+                        <th>Service</th>
+                        <th>Date</th>
+                        <th>Current Worker</th>
+                        <th>Choose Worker</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td>#{{ booking.booking_id }}</td>
+
+                        <td>
+                            {{ booking.customer_name }}<br>
+                            <small>{{ booking.phone }}</small>
+                        </td>
+
+                        <td>{{ booking.service }}</td>
+
+                        <td>{{ booking.booking_date }}</td>
+
+                        <td>
+                            {% if booking.assigned_worker_name %}
+                                <span class="assigned">
+                                    {{ booking.assigned_worker_name }}
+                                </span>
+                            {% else %}
+                                <span class="not-assigned">
+                                    Not assigned
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% set workers = worker_options.get(booking.booking_id, []) %}
+                            {% set available = workers | selectattr("availability", "equalto", "Available") | list %}
+
+                            {% if available %}
+                                <form method="POST"
+                                      action="{{ url_for('admin_management.assign_worker_from_management', booking_id=booking.booking_id) }}">
+
+                                    <select name="worker_id" required>
+                                        <option value="">Select worker</option>
+
+                                        {% for worker in available %}
+                                            <option value="{{ worker.user_id }}">
+                                                {{ worker.full_name }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+
+                                    <button type="submit">
+                                        Assign Worker
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span class="not-assigned">
+                                    No available matching worker
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="empty">There are no verified pending bookings to assign.</p>
+        {% endif %}
+    </section>
+
+    <!-- MANAGE CUSTOMERS -->
+    <section class="section">
+        <h2>Manage Customers</h2>
+
+        <p class="count">
+            Total registered customers: <strong>{{ total_customers }}</strong>
+        </p>
+
+        <input
+            type="text"
+            id="customerSearch"
+            class="search-box"
+            placeholder="Search by name, email or phone..."
+            onkeyup="searchCustomers()"
+        >
+
+        {% if customers %}
+            <table id="customerTable">
+                <thead>
+                    <tr>
+                        <th>Customer ID</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Registered Date</th>
+                        <th>Total Bookings</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for customer in customers %}
+                    <tr>
+                        <td>{{ customer.user_id }}</td>
+                        <td>{{ customer.full_name }}</td>
+                        <td>{{ customer.email }}</td>
+                        <td>{{ customer.phone }}</td>
+                        <td>{{ customer.created_at }}</td>
+                        <td>{{ customer.total_bookings }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="empty">No customers have registered yet.</p>
+        {% endif %}
+    </section>
+
+</div>
+
+<script>
+function searchCustomers() {
+    const input = document.getElementById("customerSearch");
+    const filter = input.value.toLowerCase();
+    const table = document.getElementById("customerTable");
+
+    if (!table) return;
+
+    const rows = table.getElementsByTagName("tr");
+
+    for (let i = 1; i < rows.length; i++) {
+        const text = rows[i].innerText.toLowerCase();
+
+        rows[i].style.display =
+            text.includes(filter) ? "" : "none";
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,110 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Worker | LocalHire</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 450px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #263579;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #263579;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .message {
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Create Worker Account</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="/add-worker">
+
+        <input type="text"
+               name="full_name"
+               placeholder="Worker Full Name"
+               required>
+
+        <input type="email"
+               name="email"
+               placeholder="Worker Email"
+               required>
+
+        <input type="tel"
+               name="phone"
+               placeholder="10-digit Mobile Number"
+               pattern="[0-9]{10}"
+               required>
+
+        <input type="password"
+               name="password"
+               placeholder="Create Temporary Password"
+               minlength="8"
+               required>
+
+        <button type="submit">Create Worker Account</button>
+
+    </form>
+
+    <a class="back" href="/admin-dashboard">Back to Admin Dashboard</a>
+
+</div>
+
+</body>
+</html>
+```
